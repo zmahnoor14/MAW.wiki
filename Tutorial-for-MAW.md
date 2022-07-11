@@ -1,5 +1,36 @@
 ## Tutorial of Workflow
 
+
+## Input files and Directories
+
+An input directory (/input_dir) should have the following files.
+1. All LCMS-2 spectra .mzML files
+2. SIRIUS installation zip folder (only if you install via conda environment; no need to have this with docker image installation)
+3. MetFrag jar file which can be downloaded from <https://github.com/ipb-halle/MetFragRelaunched/releases>.
+4. MetFrag_AdductTypes.csv can be downloaded from <https://github.com/schymane/ReSOLUTION/blob/master/inst/extdata/MetFrag_AdductTypes.csv>
+5. (optional) /QC folder containing all (MS1) QC .mzML files
+6. (optional) Suspect List in .csv format (important column - "SMILES")
+
+
+## Functions to store online Spectral Databases to your R environment [R]
+In order to download spectral databases, use the following function:
+```
+download_specDB(input_dir, db = "all")
+```
+This function will take a lot of computational resources. However, to skip this function, you can download the current versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). The databases are stored in the same input directory and in .rda format, as an R object.
+
+## Functions to use a Suspect List(in-house library) [Python]
+A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides two functions to generate the input suspect list compounds for SIRIUS and MetFrag. The only important information in the SuspectList.csv file should be a column with SMILES.
+1. SIRIUS requires a folder with many .tpt files which contain a fragmentation tree for each SMILES. To generate suspect list input for SIRIUS, use the function ```slist_sirius```. This function generates a result folder /input_dir/SL_Frag.
+```
+slist_sirius(input_dir, slist_csv, substring = ["NA+", "Zn+"])
+```
+2. MetFrag requires a text file with InChIKeys. This can be obtained with the function ```slist_metfrag```.
+```
+slist_metfrag(input_dir, slist_csv, name)
+```
+
+
 ### R
 Follow the jupyter notebook: Workflow_R_Script.ipynb
 1. Load Dependencies:
