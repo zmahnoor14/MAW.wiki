@@ -7,10 +7,21 @@ An input directory (/input_dir) should have the following files.
 1. All LCMS-2 spectra .mzML files
 2. (optional) Suspect List in .csv format (important column - "SMILES")
 
-Since the repository is cloned to local system (-see [How to install MAW on your system](https://github.com/zmahnoor14/MAW/blob/main/README.md#install-maw)), Keep your files in the MAW/Tutorial directory. IN case if you plan to keep your input files elsewhere, give the right path to Workflow_R_Functions.r and Workflow_Python_Functions.py
+Since the repository is cloned to local system (-see [How to install MAW on your system](https://github.com/zmahnoor14/MAW/blob/main/README.md#install-maw)), Keep your files in the MAW/Tutorial directory. In case if you plan to keep your input files elsewhere, give the right path to Workflow_R_Functions.r and Workflow_Python_Functions.py
 
 ## MAW-R
-Here, we present the detailed tutorial on using R part of the workflow
+Here, we present the detailed tutorial on using R part of the workflow which is further divided into two part.
+
+### 1. MAW-R Spectral Databases Dereplication
+
+MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Each of these databases can be downloaded using their specific file formats.
+1. GNPS (ALL_GNPS) can be downloaded via [this link](https://gnps-external.ucsd.edu/gnpslibrary/ALL_GNPS.mgf) in mgf format.
+2. MassBank_NIST can be downloaded with [this link](https://github.com/MassBank/MassBank-data/releases) in msp format.
+3. HMDB (All Spectra Files)can be downloaded with this link(https://hmdb.ca/downloads) in xml format.
+<br>
+However, all these spectra information needs to be read and loaded in R in the same format to be used.
+
+Here, either you can use already stored spectral Data
 In order to download spectral databases, use the following function:
 ```
 download_specDB(input_dir, db = "all")
