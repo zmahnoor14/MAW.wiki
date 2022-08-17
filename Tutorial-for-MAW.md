@@ -1,6 +1,5 @@
 # Tutorial of Workflow
 
-
 ## Input files and Directories
 
 An input directory (/input_dir) should have the following files.
@@ -13,6 +12,7 @@ Since the repository is cloned to local system (-see [How to install MAW on your
 Here, we present the detailed tutorial on using R part of the workflow which is further divided into two part.
 
 ### 1. MAW-R Spectral Databases Dereplication
+#### 1.1 Download Spectral Databases
 
 MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Each of these databases can be downloaded using their specific file formats.
 1. GNPS (ALL_GNPS) can be downloaded via [this link](https://gnps-external.ucsd.edu/gnpslibrary/ALL_GNPS.mgf) in mgf format.
@@ -22,27 +22,15 @@ MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Ea
 However, all these spectra information needs to be read and loaded in R in the same format to be used. To perform this, a function ```download_specDB_new``` can be used to download all these databases as an R object and can be loaded to R session whenever required.
 
 ```
-download_specDB(input_dir, db = "all")
+download_specDB_new(input_dir, db = "all")
 ```
-This function will take a lot of computational resources. If you want to skip this function, you can download the following versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). 
-GNPS (2022.03)
-MassBank Version (2021.12)
-HMDB Version 4
-
-## Functions to use a Suspect List(in-house library) [Python]
-A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides two functions to generate the input suspect list compounds for SIRIUS and MetFrag. The only important information in the SuspectList.csv file should be a column with SMILES.
-1. SIRIUS requires a folder with many .tpt files which contain a fragmentation tree for each SMILES. To generate suspect list input for SIRIUS, use the function ```slist_sirius```. This function generates a result folder /input_dir/SL_Frag.
-```
-slist_sirius(input_dir, slist_csv, substring = ["NA+", "Zn+"])
-```
-2. MetFrag requires a text file with InChIKeys. This can be obtained with the function ```slist_metfrag```.
-```
-slist_metfrag(input_dir, slist_csv, name)
-```
-
-
-### R
-Follow the jupyter notebook: Workflow_R_Script.ipynb
+This function will take a lot of computational resources. If you want to skip this function, you can download the following versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). <br>
+GNPS (2022.03) <br>
+MassBank Version (2021.12)<br> 
+HMDB Version 4 <br>
+Store these .rda files in the same directory as your inputs and jupyter notebooks e.g: MAW/Tutorial
+#### 1.1 Spectral Databases Dereplication Functions
+Follow the jupyter notebook: MAW/Tutorial/Workflow_R_Script.ipynb
 1. Load Dependencies:
 ```R
 library(Spectra)
@@ -52,25 +40,29 @@ library(MsCoreUtils)
 library(MsBackendMsp)
 library(readr)
 library(dplyr)
-library(rvest)
 library(stringr)
-library(xml2)
 ```
 
 2. Define the input directory. Make sure that you have input LCMS-2 spectra files in .mzML format in the input directory.
 ```R
-input_dir <- "/usr/input_dir/"
+input_dir <- "/usr/MAW/Tutorial"
 ```
 
-3. Load the database .rda objects to the current R session.
+3. Load the functions file
 ```R
-load(file = paste(input_dir,"gnps.rda", sep = ""))
-load(file = paste(input_dir,"hmdb.rda", sep = ""))
-load(file = paste(input_dir,"mbank_NIST.rda", sep = ""))
+# load the functions file
+source("usr/MAW/Workflow_R_Functions.r")
 ```
-4. Load the functions file
+4. ms2_rfilename function creates a result directory for your input file.
 ```R
-source(file = paste(input_dir, "Workflow_R_Functions.r", sep = ''))
+input_table <- data.frame(ms2_rfilename(input_dir))
+
+|   |   |   |   |   |
+|---|---|---|---|---|
+|   |   |   |   |   |
+|   |   |   |   |   |
+|   |   |   |   |   |
+
 ```
 5. Create a table that lists all the input .mzML files and the result directories (created with the same function) with the same name as the input file. The function ```ms2_rfilename``` gives an id to the file as well.
 ```R
@@ -183,6 +175,16 @@ run_metfrag(met_param = paste(input_dir, str_remove(paste(input_table[i, "Result
 ```
 
 ### Python
+## Functions to use a Suspect List(in-house library) [Python]
+A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides two functions to generate the input suspect list compounds for SIRIUS and MetFrag. The only important information in the SuspectList.csv file should be a column with SMILES.
+1. SIRIUS requires a folder with many .tpt files which contain a fragmentation tree for each SMILES. To generate suspect list input for SIRIUS, use the function ```slist_sirius```. This function generates a result folder /input_dir/SL_Frag.
+```
+slist_sirius(input_dir, slist_csv, substring = ["NA+", "Zn+"])
+```
+2. MetFrag requires a text file with InChIKeys. This can be obtained with the function ```slist_metfrag```.
+```
+slist_metfrag(input_dir, slist_csv, name)
+```
 Once R workflow has been run for each file and there are results generated, python is used to preprocess that data. Follow the jupyter notebook Workflow_Python_Script.ipynb.
 1. Import the python function file
 ```python
