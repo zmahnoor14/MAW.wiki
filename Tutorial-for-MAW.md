@@ -19,14 +19,15 @@ MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Ea
 2. MassBank_NIST can be downloaded with [this link](https://github.com/MassBank/MassBank-data/releases) in msp format.
 3. HMDB (All Spectra Files)can be downloaded with this link(https://hmdb.ca/downloads) in xml format.
 <br>
-However, all these spectra information needs to be read and loaded in R in the same format to be used.
+However, all these spectra information needs to be read and loaded in R in the same format to be used. To perform this, a function ```download_specDB_new``` can be used to download all these databases as an R object and can be loaded to R session whenever required.
 
-Here, either you can use already stored spectral Data
-In order to download spectral databases, use the following function:
 ```
 download_specDB(input_dir, db = "all")
 ```
-This function will take a lot of computational resources. However, to skip this function, you can download the current versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). The databases are stored in the same input directory and in .rda format, as an R object.
+This function will take a lot of computational resources. If you want to skip this function, you can download the following versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). 
+GNPS (2022.03)
+MassBank Version (2021.12)
+HMDB Version 4
 
 ## Functions to use a Suspect List(in-house library) [Python]
 A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides two functions to generate the input suspect list compounds for SIRIUS and MetFrag. The only important information in the SuspectList.csv file should be a column with SMILES.
