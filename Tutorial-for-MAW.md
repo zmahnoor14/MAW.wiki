@@ -1,4 +1,4 @@
-## Tutorial of Workflow
+# Tutorial of Workflow
 
 
 ## Input files and Directories
@@ -7,8 +7,10 @@ An input directory (/input_dir) should have the following files.
 1. All LCMS-2 spectra .mzML files
 2. (optional) Suspect List in .csv format (important column - "SMILES")
 
+Since the repository is cloned to local system (-see [How to install MAW on your system](https://github.com/zmahnoor14/MAW/blob/main/README.md#install-maw)), Keep your files in the MAW/Tutorial directory. IN case if you plan to keep your input files elsewhere, give the right path to Workflow_R_Functions.r and Workflow_Python_Functions.py
 
-## Functions to store online Spectral Databases to your R environment [R]
+## MAW-R
+Here, we present the detailed tutorial on using R part of the workflow
 In order to download spectral databases, use the following function:
 ```
 download_specDB(input_dir, db = "all")
