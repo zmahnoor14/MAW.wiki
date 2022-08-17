@@ -57,13 +57,14 @@ source("usr/MAW/Workflow_R_Functions.r")
 ```R
 input_table <- data.frame(ms2_rfilename(input_dir))
 
+
+
+```
 |   |   |   |   |   |
 |---|---|---|---|---|
 |   |   |   |   |   |
 |   |   |   |   |   |
 |   |   |   |   |   |
-
-```
 5. Create a table that lists all the input .mzML files and the result directories (created with the same function) with the same name as the input file. The function ```ms2_rfilename``` gives an id to the file as well.
 ```R
 input_table <- data.frame(ms2_rfilename(input_dir))
