@@ -5,11 +5,7 @@
 
 An input directory (/input_dir) should have the following files.
 1. All LCMS-2 spectra .mzML files
-2. SIRIUS installation zip folder (only if you install via conda environment; no need to have this with docker image installation)
-3. MetFrag jar file which can be downloaded from <https://github.com/ipb-halle/MetFragRelaunched/releases>.
-4. MetFrag_AdductTypes.csv can be downloaded from <https://github.com/schymane/ReSOLUTION/blob/master/inst/extdata/MetFrag_AdductTypes.csv>
-5. (optional) /QC folder containing all (MS1) QC .mzML files
-6. (optional) Suspect List in .csv format (important column - "SMILES")
+2. (optional) Suspect List in .csv format (important column - "SMILES")
 
 
 ## Functions to store online Spectral Databases to your R environment [R]
