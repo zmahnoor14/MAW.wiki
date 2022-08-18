@@ -103,35 +103,78 @@ Here the name of the file indicates the file id which is file_1, the precursor m
 ### 2. MAW-R Compound Databases Dereplication
 
 After the pre-processing steps from section 1, we can also do the compound database dereplication. This module is also divided into further independent functions. Here we use SIRIUS as a tool for insilico fragmentation spectral matching. SIRIUS requires an input in .ms format which consists of the following entries:
+```
+>compound file_3M151R22ID1 ## ID
+>parentmass 151.03643799   ## precursor m/z
+>charge +1                 ## charge, pos or neg
+>rt 22.32102s              ## median retention time in seconds
+>ms1                       ## ms1 peaks, if more entries, then it also contains isotopic peaks and highest intensity peak is the abundant isotopic peak
+151.036910323464 10102.5938769231   ### first column is m/z and second column is intensity
+>collision 15eV            ## or ms2 simply can be written here instead of collision energy, this is the fragmentation peak list
+150.971460494089 28   ### first column is m/z and second column is intensity
+```
 
-![](https://drive.google.com/file/d/19VZ-6ht0Qmr-dDFUl2pyU_PK46pEYQBr/view?usp=sharing)
-1. First, the fragmentation 
-1. The input files also contain the MS1 data and isotopic peaks and can be used for formula identification in SIRIUS. For this case, we use the library "CAMERA" which is loaded directly inside the function and once the function is done, it is unloaded from the R session, as both "Spectra" and "CAMERA" share an argument name "ppm" which can cause conflicts.
+In order to create such a file, further pre-processing and data extraction is required from mzML format to be stored in .ms.
+
+1. First, the fragmentation peaks are needed that can go in the >collision energy/ms2 section. To do that, ```ms2_peaks``` function is used, which extracts ms2 fragmentation peaks for all of the precursor m/z. If there are more MS2 spectra associated with one precursor m/z, the function combines these MS2 spectra and extracts all fragmentation peaks. These peaks are stored as txt (e.g: "/usr/MAW/Tutorial/File1/insilico/peakfiles_ms2/Peaks1.txt")
+```R
+# Extract MS2 peak lists
+spec_pr2 <- ms2_peaks(pre_tbl =  "/usr/MAW/Tutorial/File1/premz_list.txt", 
+                      proc_mzml = "/usr/MAW/Tutorial/File1/processedSpectra.mzML"
+                      input_dir = "/usr/MAW/Tutorial",
+                      result_dir = "/usr/MAW/Tutorial/File1",
+                      file_id = "file_1")
+```
+The result from this function is not only the MS2 Fragmentation peak lists, but also a table of precursor m/z along with other elements of each feature. e.g: the file "/usr/MAW/Tutorial/File1/insilico/MS2DATA.csv" contains:
+
+|no.|       id_X     |   premz    |  rtmed | rtmean |int|col_eng|pol|ms2Peaks|
+|---|----------------|------------|--------|--------|---|-------|---|-----------|
+| 1 |file_1M151R22ID1|151.03643799|22.32102|22.32102| 0 |   15  |pos|./File1/insilico/peakfiles_ms2/Peaks_01.txt|
+| 2 |file_1M224R23ID2|223.99134827|22.65702|22.65702| 0 |   15  |pos|./File1/insilico/peakfiles_ms2/Peaks_02.txt|
+
+Here, id represents a unique id for individual feature (precursor m/z and rt median). This ID corresponds with the one generated for spectral database dereplication. Last column represents the path of the MS2 fragmentation peaks which can later be used to retrieved the ms2 peaks and write them in .ms format file.
+
+2. The input mzML files also contain the MS1 data and isotopic peaks and can be used for formula identification in SIRIUS. For this case, we use the library "CAMERA" which is loaded directly inside the function and once the function is done, it is unloaded from the R session, as both "Spectra" and "CAMERA" share an argument name "ppm" which can cause conflicts. The resulting isotopic peaks can be stored in the >ms1 section of the .ms file.
       
 ```R
-# first section
-cam_funcMode(path = paste(input_dir, "QC", sep =""), pattern = ".mzML")
-merge_qc(path = paste(input_dir, "QC", sep =""))
+cam_res <- cam_func(input_dir,
+                    f = "/usr/MAW/Tutorial/File1.mzML",, 
+                    ms2features = "/usr/MAW/Tutorial/File1/insilico/MS2DATA.csv"
 ```
+here, f is the input file and msfeatures is the result from ms2peaks function. This function returns a CAMERA result file. e.g: 
+"/usr/MAW/Tutorial/File1/CAMERAResults.csv".
 
+3. Next function is ms1peaks, which reads the CAMERA results and extracts MS1 peaks from that information. In case, if CAMERA detects any isotopes, this function will write the isotopic peaks along with ms1 peaks. The most abundant isotope will have the highest intensity.This function results in extracted MS1 peaks stored in text files just like the MS2 peaks. e.g: "/usr/MAW/Tutorial/File1/insilico/peakfiles_ms1/ms1_peaks_191.03840637_no_isotopes.txt. These peaks can go to >ms1 section of the .ms file. The file indicates that there were no isotopic peaks detected. 
 ```R
-# second section
-cam_func(path = "QC/", f = "01pos.mzML", mode = "pos")
-cam_func(path = "QC/", f = "02neg.mzML", mode = "neg")
+# Extract MS1 peaks or isotopic peaks
+ms1p <- ms1_peaks(x = "/usr/MAW/Tutorial/File1/insilico/MS2DATA.csv", 
+                  y = "/usr/MAW/Tutorial/File1/CAMERAResults.csv", 
+                  result_dir = "/usr/MAW/Tutorial/File1", 
+                  input_dir = "/usr/MAW/Tutorial", 
+                  QCfile = TRUE)
 ```
+The function also returns another table with added column for MS1 peaks path directory to the previous MS2DATA.csv, now calling it MS1DATA.csv. An example of MS1DATA.csv:
 
-7. (optional, if followed 6.) Add the QC files to input_table. This can be done simply by adding one more column to the input_table and adding the pos files against pos mode LCMS-2 data and neg files against neg mode LCMS-2 files. An example is given below:             
+|no.|       id_X     |   premz    |  rtmed | rtmean |int|col_eng|pol|ms2Peaks|ms2Peaks|
+|---|----------------|------------|--------|--------|---|-------|---|-----------|-----------|
+| 1 |file_1M151R22ID1|151.03643799|22.32102|22.32102| 0 |   15  |pos|./File1/insilico/peakfiles_ms2/Peaks_01.txt|./File1/insilico/peakfiles_ms1/ms1_peaks_242.00497437_no_isotopes.txt
+| 2 |file_1M224R23ID2|223.99134827|22.65702|22.65702| 0 |   15  |pos|./File1/insilico/peakfiles_ms2/Peaks_02.txt|./File1/insilico/peakfiles_ms1/ms1_peaks_223.99211121_no_isotopes.txt
+
+4. Now, to create the ms files, we have extracted all relevant information. To write the .ms files, function called ```sirius_param``` is used. MS1DATA.csv has all the information needed to write the .ms file.
 ```R
-for (i in 1:nrow(input_table)){
-    if (grepl("pos", input_table[i, "mzml_files"], fixed=TRUE)){
-        input_table[i, "qcCAM_csv"] <- "./QC/Combined_Camera_pos.csv"
-    }
-    if (grepl("neg", input_table[i, "mzml_files"], fixed=TRUE)){
-        input_table[i, "qcCAM_csv"] <- "./QC/Combined_Camera_neg.csv"
-    }
-}
+#prepare sirius parameter files
+sirius_param_files <- sirius_param(x = "/usr/MAW/Tutorial/File1/insilico/MS1DATA.csv", 
+                                   result_dir = "/usr/MAW/Tutorial/File1", 
+                                   input_dir = "/usr/MAW/Tutorial",
+                                   SL = FALSE)
 ```
-
+SL represents if there is a Suspect list or in-house library of "SMILES" present or is to be used in the analysis.
+This function results into .ms files which are stored in "/usr/MAW/Tutorial/File1/insilico/SIRIUS", e.g: 1_NA_iso_MS1p_242.00497437_SIRIUS_param.ms, where 1 is just a number for the file, NA_iso means no isotopes were detected, MS1p_242.00497437 represents MS1 peak m/z. <br>
+SIRIUS-CLI (command line version) needs input path and output path to run. For that purpose, ```sirius_param``` also returns a table of the inputs as .ms and corresponding output paths ending at .json. The table is saved as a tsv file. e.g: "/usr/MAW/Tutorial/File1/insilico/MS1DATA_SiriusP.tsv" In case if a suspect list is used, SL = TRUE, then there are two output columns, one with "ALL" as database and other with "SL" as database. "ALL" is a database created by SIRIUS team which is a combination of many compound and spectral databases used for insilico fragmentation of peaks and then spectral matching.
+|no.|sirius_param_file|   outputNames    | isotopes |
+|---|----------------|------------|------------|
+| 1 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.json|NA
+| 2 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.json|NA
 8. After the previous steps, we have all the inputs, directories, and the QC .csv files optionally. Next is to initiate the workflow, (assuming we want to process only one LCMS-2 .mzML file). Use the spec_Processing function to read and pre-process the MS2 spectra. The output is processed spectra and a list of precursor m/z(s) present in the .mzML file.                                     
 ```R
 spec_pr <- spec_Processing(as.character(input_table[i, "mzml_files"]), input_table[i, "ResultFileNames"])
