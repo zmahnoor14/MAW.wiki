@@ -48,7 +48,7 @@ input_table <- data.frame(ms2_rfilename(input_dir = "/usr/MAW/Tutorial"))
 ```R
 spec_pr <- spec_Processing(input_dir = "/usr/MAW/Tutorial",
                            x = "./File1.mzML", 
-                           input_table[i, "ResultFileNames"])
+                           result_dir = "./File1")
 
 This results into two files. One file saves the pre-processed spectra in mzML format, accessed by spec_pr[[1]] (e.g: /usr/MAW/Tutorial/File1/processedSpectra.mzML) and other file keeps a list of precursor m/z(s) as a txt file, accessed by spec_pr[[2]] (e.g: /usr/MAW/Tutorial/File1/premz_list.txt)
 ```
