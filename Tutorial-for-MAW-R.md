@@ -1,4 +1,4 @@
-# Tutorial of Workflow
+# Tutorial of MAW-R Workflow
 
 ## Input files and Directories
 
