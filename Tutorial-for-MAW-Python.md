@@ -1,13 +1,21 @@
-### Python
-## Functions to use a Suspect List(in-house library) [Python]
-A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides two functions to generate the input suspect list compounds for SIRIUS and MetFrag. The only important information in the SuspectList.csv file should be a column with SMILES.
-1. SIRIUS requires a folder with many .tpt files which contain a fragmentation tree for each SMILES. To generate suspect list input for SIRIUS, use the function ```slist_sirius```. This function generates a result folder /input_dir/SL_Frag.
+# Tutorial of MAW-Python Workflow
+## Input and result directories
+MAW-Python is dependent on the results obtained from MAW-R. So, the input directory must have the input .mzML file and its corresponding result folder.
+
+### 1. Using Suspect List(in-house library) for SIRIUS <perform this before running MAW-R>
+A suspect list of compounds can be used within the workflow to provide confidence in the predictions. This library is matched against results from Spectral and Compound Databases. MAW provides a function to generate the input suspect list compounds for SIRIUS. The only important information in the SuspectList.csv file should be a column with SMILES. <br>
+SIRIUS requires a folder with many .tpt files which contain a fragmentation tree for each SMILES. To generate such suspect list input  (.tpt files) for SIRIUS, use the function ```slist_sirius```. This function generates a result folder /input_dir/SL_Frag.
+```python
+slist_sirius(input_dir = "/usr/MAW/Tutorial",
+             slist_csv = "/usr/MAW/Tutorial/Suspect_List.csv", 
+             substring = ["NA+", "Zn+"])
 ```
-slist_sirius(input_dir, slist_csv, substring = ["NA+", "Zn+"])
-```
-2. MetFrag requires a text file with InChIKeys. This can be obtained with the function ```slist_metfrag```.
-```
-slist_metfrag(input_dir, slist_csv, name)
+The substring removes the ions listed above. This function removes any double-charged molecules or wild card SMILES because as of now SIRIUS cannot process such molecules.
+### 2.  MAW-R Results Post-processing
+To start with MAW-Python, follow the jupyter notebook: MAW/Tutorial/Workflow_Python_Script.ipynb
+```python
+# import the function file
+from Workflow_Python_Functions import *
 ```
 Once R workflow has been run for each file and there are results generated, python is used to preprocess that data. Follow the jupyter notebook Workflow_Python_Script.ipynb.
 1. Import the python function file
