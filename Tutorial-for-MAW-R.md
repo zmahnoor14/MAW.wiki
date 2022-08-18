@@ -189,3 +189,4 @@ run_sirius(files = "/insilico/MS1DATA_SiriusP.tsv"
            profile = "qtof")
 
 ```
+profile here could be qtof, orbitrap or the instrument used.
