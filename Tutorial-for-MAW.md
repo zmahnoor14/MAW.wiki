@@ -29,7 +29,7 @@ GNPS (2022.03) <br>
 MassBank Version (2021.12)<br> 
 HMDB Version 4 <br>
 Store these .rda files in the same directory as your inputs and jupyter notebooks e.g: MAW/Tutorial
-#### 1.1 Spectral Databases Dereplication Functions
+#### 1.2 Spectral Databases Dereplication Functions
 Follow the jupyter notebook: MAW/Tutorial/Workflow_R_Script.ipynb
 1. Load Dependencies:
 ```R
@@ -57,14 +57,12 @@ source("usr/MAW/Workflow_R_Functions.r")
 ```R
 input_table <- data.frame(ms2_rfilename(input_dir))
 
-
-
 ```
-|   |   |   |   |   |
-|---|---|---|---|---|
-|   |   |   |   |   |
-|   |   |   |   |   |
-|   |   |   |   |   |
+|no.| mzml_files |ResultFileNames|File_id|
+|---|------------|---------------|-------|
+| 1 |./File1.mzML|    ./File1/   |file_1 |
+| 2 |./File2.mzML|    ./File2/   |file_2 |
+| 3 |./File3.mzML|    ./File3/   |file_3 |
 5. Create a table that lists all the input .mzML files and the result directories (created with the same function) with the same name as the input file. The function ```ms2_rfilename``` gives an id to the file as well.
 ```R
 input_table <- data.frame(ms2_rfilename(input_dir))
