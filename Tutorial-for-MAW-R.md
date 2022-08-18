@@ -153,7 +153,7 @@ ms1p <- ms1_peaks(x = "/usr/MAW/Tutorial/File1/insilico/MS2DATA.csv",
                   input_dir = "/usr/MAW/Tutorial", 
                   QCfile = TRUE)
 ```
-The function also returns another table with added column for MS1 peaks path directory to the previous MS2DATA.csv, now calling it MS1DATA.csv. An example of MS1DATA.csv:
+QC file here means that we will extract MS1 peaks from CAMERA results. The function also returns another table with added column for MS1 peaks path directory to the previous MS2DATA.csv, now calling it MS1DATA.csv. An example of MS1DATA.csv:
 
 |no.|       id_X     |   premz    |  rtmed | rtmean |int|col_eng|pol|ms2Peaks|ms2Peaks|
 |---|----------------|------------|--------|--------|---|-------|---|-----------|-----------|
@@ -173,84 +173,21 @@ This function results into .ms files which are stored in "/usr/MAW/Tutorial/File
 SIRIUS-CLI (command line version) needs input path and output path to run. For that purpose, ```sirius_param``` also returns a table of the inputs as .ms and corresponding output paths ending at .json. The table is saved as a tsv file. e.g: "/usr/MAW/Tutorial/File1/insilico/MS1DATA_SiriusP.tsv" In case if a suspect list is used, SL = TRUE, then there are two output columns, one with "ALL" as database and other with "SL" as database. "ALL" is a database created by SIRIUS team which is a combination of many compound and spectral databases used for insilico fragmentation of peaks and then spectral matching.
 |no.|sirius_param_file|   outputNames    | isotopes |
 |---|----------------|------------|------------|
-| 1 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.json|NA
-| 2 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.json|NA
-8. After the previous steps, we have all the inputs, directories, and the QC .csv files optionally. Next is to initiate the workflow, (assuming we want to process only one LCMS-2 .mzML file). Use the spec_Processing function to read and pre-process the MS2 spectra. The output is processed spectra and a list of precursor m/z(s) present in the .mzML file.                                     
-```R
-spec_pr <- spec_Processing(as.character(input_table[i, "mzml_files"]), input_table[i, "ResultFileNames"])
-```
+| 1 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/1_NA_iso_MS1p_242.00497437_SIRIUS_param.json|NA|
+| 2 |/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.ms|/usr/MAW/Tutorial/File1/insilico/SIRIUS/2_NA_iso_MS1p_223.99211121_SIRIUS_param.json|NA|
 
-9. Using the above-processed spectra, the workflow is ready to perform spectral database deprelication. In this workflow, "GNPS", "HMDB" and "MassBank" or all of these databases can be used. This function can be performed for all precursor m/z(s) in a loop. The function ```spec_dereplication``` takes one precursor m/z at a time, the result directory path, either from the input_table or as a whole written path e.g: "usr/s_cost/file_pos_01". The file_id is also taken from the input_table, but is customizable as any other id given as a string e.g: "IDfile_pos_01". ppmx is the ppm value used by the function to match the two spectra which have their m/z values at most 15 ppm apart to be considered a match. This results in a directory called spectral_dereplication and contains results in .csv files for each database.
-```R
-df_derep <- spec_dereplication(pre_tbl = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/premz_list.txt", sep = ""), "./"), sep =""),
-                                   proc_mzml = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/processedSpectra.mzML", sep = ""), "./"), sep =""),
-                                   db = "all",
-                                   result_dir = input_table[i, "ResultFileNames"],
-                                   file_id = input_table[i, "File_id"],
-                                   input_dir,
-                                   ppmx = 15)
-```
-
-10. In order to perform dereplication using compound databases, the Workflow uses SIRIUS and MetFrag. For these tools, we need MS-2 fragmentation peak lists. The next function ```ms2_peaks``` extracts MS-2 fragmentation spectra and stores the peaks for each precursor m/z in "/insilico/peakfiles_ms2/Peaks_01.txt".             
-```R
-spec_pr2 <- ms2_peaks(pre_tbl = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/premz_list.txt", sep = ""), "./"), sep =""),
-                          proc_mzml = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/processedSpectra.mzML", sep = ""), "./"), sep =""),
-                          input_dir,
-                          input_table[i, "ResultFileNames"],
-                         file_id = input_table[i, "File_id"])
-```
-
-11. For Formula identification in SIRIUS, a fragmentation tree generates a tree score and isotopic peaks generate an isotopic score, both of which form the Sirius score. In order to utilize the isotopic score, isotopic peak annotation is required. For this purpose, the CAMERA results, are utilized here to extract the isotopic peaks for each precursor m/z and store them in "/insilico/peakfiles_ms2/Peaks_01.txt". The function ```ms1_peaks``` takes results from ms2_peaks, the associated QC CSV file, the result directory and whether the QC file is being used or not. If there is not QC .csv file, enter NA and QC = FALSE.
+5. Last part is to run SIRIUS. 
 
 ```R
-ms1p <- ms1_peaks(x = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"],'/insilico/MS2DATA.csv', sep = ""), "./"), sep =""),
-                      y = input_table[i, "qcCAM_csv"],
-                      input_table[i, "ResultFileNames"],
-                      input_dir,
-                      QC = FALSE)
-```
+run_sirius(files = "/insilico/MS1DATA_SiriusP.tsv"
+           ppm_max = 5, 
+           ppm_max_ms2 = 15, 
+           QC = TRUE, 
+           SL = FALSE, 
+           SL_path = NA,
+           candidates = 30,
+           profile = "qtof")
 
-
-11. To create SIRIUS input files, use ```sirius_param_files``` function, which takes the output table from ```ms1_peaks``` and the result directory. If a suspect list is used, then SL = TRUE.
-```R
-sirius_param_files <- sirius_param(x = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"],'/insilico/MS1DATA.csv', sep = ""), "./"), sep =""),
-                                       result_dir = input_table[i, 'ResultFileNames'],
-                                       input_dir,
-                                       SL = TRUE)
-```
-
-12. Run SIRIUS. Give the output of sirius_param_files as an argument to this function, which contains a table of all the input and output paths for SIRIUS. Keep QC = TRUE, if QC files were used. If a suspect list is used, then SL = TRUE. Give path to the fragmentation tree directory. Candidates are the number of molecular formulas considered for further SIRIUS calculations. If SL = FALSE, keep the SL_path = NA
-```R
-run_sirius(files = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"],'/insilico/MS1DATA_SiriusPandSL.csv', sep = ""), "./"), sep =""),
-               ppm_max = 5,
-               ppm_max_ms2 = 15,
-               QC = FALSE,
-               SL = TRUE,
-               SL_path = paste(input_dir, 'SL_Frag/', sep = ""),
-               candidates = 30)
-```
-
-12. To run MetFrag, SIRIUS results are preprocessed to extract the best scored Molecular formula and its adduct. The Adduct annotation is important to run Metfrag. In this function, give the result directory and whether a suspect list was used or not.
-```R
-sirius_pproc <- sirius_postprocess(input_table[i, "ResultFileNames"], SL = TRUE)
-```
-
-13. Generate MetFrag parameter files. Give the SIRIUS processed results as input. Add the path of the MetFrag_AdductTypes.csv. Add the path of the suspect list InChIKeys generated by python function ```slist_metfrag``` for Metfrag.
-```R
-met_param <- metfrag_param(x = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/insilico/MS1DATAsirius.csv", sep = ""), "./"), sep =""),
-                               result_dir = input_table[i, "ResultFileNames"],
-                               input_dir,
-                               adducts = paste(input_dir, "MetFrag_AdductTypes.csv", sep = ""),
-                               sl_mtfrag = paste(input_dir, "SL_metfrag.txt", sep = ""),
-                               SL = TRUE,
-                               ppm_max = 5,
-                               ppm_max_ms2= 15)
-```
-
-14. Run MetFrag.
-```R
-run_metfrag(met_param = paste(input_dir, str_remove(paste(input_table[i, "ResultFileNames"], "/insilico/metparam_list.txt", sep = ""), "./"), sep =""),
-               MetFragjarFile = paste(input_dir, "MetFragCommandLine-2.4.8.jar", sep =""))
 ```
 
 ### Python
