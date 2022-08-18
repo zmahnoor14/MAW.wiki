@@ -10,26 +10,7 @@ Since the repository is cloned to local system (-see [How to install MAW on your
 
 ## MAW-R
 Here, we present the detailed tutorial on using R part of the workflow which is further divided into two part.
-
-### 1. MAW-R Spectral Databases Dereplication
-#### 1.1 Download Spectral Databases
-
-MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Each of these databases can be downloaded using their specific file formats.
-1. GNPS (ALL_GNPS) can be downloaded via [this link](https://gnps-external.ucsd.edu/gnpslibrary/ALL_GNPS.mgf) in mgf format.
-2. MassBank_NIST can be downloaded with [this link](https://github.com/MassBank/MassBank-data/releases) in msp format.
-3. HMDB (All Spectra Files)can be downloaded with this link(https://hmdb.ca/downloads) in xml format.
-<br>
-However, all these spectra information needs to be read and loaded in R in the same format to be used. To perform this, a function ```download_specDB_new``` can be used to download all these databases as an R object and can be loaded to R session whenever required.
-
-```
-download_specDB_new(input_dir, db = "all")
-```
-This function will take a lot of computational resources. If you want to skip this function, you can download the following versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). <br>
-GNPS (2022.03) <br>
-MassBank Version (2021.12)<br> 
-HMDB Version 4 <br>
-Store these .rda files in the same directory as your inputs and jupyter notebooks e.g: MAW/Tutorial
-#### 1.2 Spectral Databases Dereplication Functions
+### 1. MAW-R Input MS2 data pre-processing
 Follow the jupyter notebook: MAW/Tutorial/Workflow_R_Script.ipynb
 1. Load Dependencies:
 ```R
@@ -55,22 +36,74 @@ source("usr/MAW/Workflow_R_Functions.r")
 ```
 4. ms2_rfilename function creates a result directory for your input file.
 ```R
-input_table <- data.frame(ms2_rfilename(input_dir))
-
+input_table <- data.frame(ms2_rfilename(input_dir = "/usr/MAW/Tutorial"))
 ```
 |no.| mzml_files |ResultFileNames|File_id|
 |---|------------|---------------|-------|
 | 1 |./File1.mzML|    ./File1/   |file_1 |
 | 2 |./File2.mzML|    ./File2/   |file_2 |
 | 3 |./File3.mzML|    ./File3/   |file_3 |
-5. Create a table that lists all the input .mzML files and the result directories (created with the same function) with the same name as the input file. The function ```ms2_rfilename``` gives an id to the file as well.
+
+5. Once, there is a table of input files, the resulting folder and an id, we can start with the MS2 data pre-processing which includes reading the mzML files, removing empty spectra and extracting precursor m/z values. Here x is the mzML input file.
 ```R
-input_table <- data.frame(ms2_rfilename(input_dir))
+spec_pr <- spec_Processing(input_dir = "/usr/MAW/Tutorial",
+                           x = "./File1.mzML", 
+                           input_table[i, "ResultFileNames"])
+
+This results into two files. One file saves the pre-processed spectra in mzML format, accessed by spec_pr[[1]] (e.g: /usr/MAW/Tutorial/File1/processedSpectra.mzML) and other file keeps a list of precursor m/z(s) as a txt file, accessed by spec_pr[[2]] (e.g: /usr/MAW/Tutorial/File1/premz_list.txt)
 ```
 
-6. (optional) If you are using QC files, follow these steps as well. QC samples are used to normalize the signals across all samples. So, generally, QC files contain all the signals from MS1 files with higher m/z resolution. These files also contain the isotopic peaks and can be used for formula identification in SIRIUS.
-    1. If you have files with positive and negative modes in one file, follow the first section of the code. It takes all files in the QC folder with a certain pattern (choose a pattern from your file names, could be even .mzML as this is the format of all files in the QC folder) and divides the pos and neg modes from each file and generates different mode .mzML files (01pos.mzmL and 01neg.mzML). These files are read by [CAMERA](https://www.bioconductor.org/packages/release/bioc/html/CAMERA.html), which is loaded within the function. The outputs are several .csv files with CAMERA results, which are merged into one .csv file for each model.
-    2. If you have files with positive and negative modes in separate files, follow the second section of code. It takes one file in the QC folder with either pos or neg mode. These files are read by "CAMERA", which is loaded within the function.          
+### 2. MAW-R Spectral Databases Dereplication
+#### 2.1 Download Spectral Databases
+
+MAW integrates three open-source spectral Databases: GNPS, HMDB and MassBank. Each of these databases can be downloaded using their specific file formats.
+1. GNPS (ALL_GNPS) can be downloaded via [this link](https://gnps-external.ucsd.edu/gnpslibrary/ALL_GNPS.mgf) in mgf format.
+2. MassBank_NIST can be downloaded with [this link](https://github.com/MassBank/MassBank-data/releases) in msp format.
+3. HMDB (All Spectra Files)can be downloaded with this link(https://hmdb.ca/downloads) in xml format.
+<br>
+However, all these spectra information needs to be read and loaded in R in the same format to be used. To perform this, a function ```download_specDB_new``` can be used to download all these databases as an R object and can be loaded to R session whenever required.
+
+```
+download_specDB_new(input_dir, db = "all")
+```
+This function will take a lot of computational resources. If you want to skip this function, you can download the following versions of these databases from <https://zenodo.org/deposit/6528931> (linked embargoed). <br>
+GNPS (2022.03) <br>
+MassBank Version (2021.12)<br> 
+HMDB Version 4 <br>
+Store these .rda files in the same directory as your inputs and jupyter notebooks e.g: MAW/Tutorial
+
+#### 2.2 Spectral Database Dereplication
+
+The module called ```spec_dereplication_file``` is used to perform Spectral database dereplication against the input data present in the mzML files. The function can be used in the following way:
+
+```R
+df_derep <- spec_dereplication_file(mzml_file = "/usr/MAW/Tutorial/File1.mzML",
+                                   pre_tbl =  "/usr/MAW/Tutorial/File1/premz_list.txt", 
+                                   proc_mzml = "/usr/MAW/Tutorial/File1/processedSpectra.mzML"
+                                   db = "all", 
+                                   result_dir = "./File1",
+                                   file_id = "file_1", 
+                                   input_dir = "/usr/MAW/Tutorial", 
+                                   no_of_candidates = 30,
+                                   ppmx = 15)
+```
+Here, mzml_file is the input file, pre_tbl is the list of precursor m/z(s) saved in a text file and proc_mzml is the pre-processed data saved as mzML file. db can be either "gnps", "hmdb", "mbank" or "all". no_of_candidates define how many candidates will be considered.
+
+The function first performs further pre-processing steps needed for spectral database dereplication, such as removing low intensity peaks from MS2 fragmentation spectra, normalisation of the peak intensities and removal of any peaks higher or equal to precursor m/z value. This is performed for both the input spectra and the spectra in all the databases which matches the precursor m/z of the input mzML files. Once the preprocessing is done, the input spectra and the database candidate spectra are matched resulting in a score matrix.
+
+Here, based on the score observation, GNPS >= 0.85, MassBank and HMDB >= 0.75 is the threshold for cosine similarity score. Another function within this module calculates the difference between matching peaks intensity and individual peak m/z. Based on the above functions, each precursor m/z from each file has a GNPS, MassBank and HMDB .CSV files based on the selection of the database. e.g: /usr/MAW/Tutorial/File1/spectral_dereplication/GNPS/gnps_results_for_file_1M151R22ID1.csv would look like this
+
+|no.| GNPSmax_similarity |GNPSmzScore|GNPSintScore|GQMatchingPeaks|GNPSTotalPeaks|gQueryTotalPeaks|GNPSSMILES|GNPSspectrumID|GNPScompound_name|
+|---|--------------------|-----------|------------|------------|------------|------------|------------|------------|------------|
+| 1 | 0.882125945704908  |0.454545455|0.7711491034|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|
+| 2 | 0.862782002530131  |    0.4    |0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|
+
+
+
+
+
+7. The input files also contain the MS1 data and isotopic peaks and can be used for formula identification in SIRIUS. For this case, we use the library "CAMERA" which is loaded directly inside the function and once the function is done, it is unloaded from the R session, as both "Spectra" and "CAMERA" share an argument name "ppm" which can cause conflicts.
+      
 ```R
 # first section
 cam_funcMode(path = paste(input_dir, "QC", sep =""), pattern = ".mzML")
