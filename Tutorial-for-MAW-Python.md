@@ -44,6 +44,12 @@ The result here is a csv result file for each feature in the SIRIUS folder.<br>
 ```python
 mcss_compdb_res = MCSS_for_SIRIUS(input_dir = "/usr/MAW/Tutorial")
 ```
+### 3.  Candidate Selection
+
+### 4. Classification
+
+### 5. Further Post-processing
+
 17. This function is to check the validity of SMILES of the tentative candidate.
 ```python
 checkSMILES_validity(input_dir,
