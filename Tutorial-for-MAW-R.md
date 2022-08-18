@@ -93,16 +93,20 @@ The function first performs further pre-processing steps needed for spectral dat
 
 Here, based on the score observation, GNPS >= 0.85, MassBank and HMDB >= 0.75 is the threshold for cosine similarity score. Another function within this module calculates the difference between matching peaks intensity and individual peak m/z. Based on the above functions, each precursor m/z from each file has a GNPS, MassBank and HMDB .CSV files based on the selection of the database. e.g: /usr/MAW/Tutorial/File1/spectral_dereplication/GNPS/gnps_results_for_file_1M151R22ID1.csv would look like this
 
-|no.| GNPSmax_similarity |GNPSmzScore|GNPSintScore|GQMatchingPeaks|GNPSTotalPeaks|gQueryTotalPeaks|GNPSSMILES|GNPSspectrumID|GNPScompound_name|
-|---|--------------------|-----------|------------|------------|------------|------------|------------|------------|------------|
-| 1 | 0.882125945704908  |0.454545455|0.7711491034|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|
-| 2 | 0.862782002530131  |    0.4    |0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|0.8583911074|
+|no.| GNPSmax_similarity |GNPSmzScore|GNPSintScore|GQMatchingPeaks|GNPSTotalPeaks|gQueryTotalPeaks|GNPSSMILES|GNPSspectrumID|GNPScompound|Source|
+|---|--------------------|-----------|------------|---------------|--------------|----------------|----------|------|---|---|
+| 1 | 0.882125945704908  |0.454545455|0.7711491034|5|7|15|C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)O|CCMSLIB00003139328| Indole-3-lactic acid|GNPS|
+| 2 | 0.862782002530131  |    0.4    |0.8583911074|4|7|13|C1=CC=C2C(=C1)C(=CN2)CC(C(=O)O)O|CCMSLIB00003136556| Indole-3-lactic acid|GNPS|
 
+Here the name of the file indicates the file id which is file_1, the precursor m/z which is M151 and the retention time R22, with the id ID1. The .csv file contains information on GNPSmax_similarity which is the matching spectra cosine similarity score, GNPSmzScore which is the score for matching m/z of the peaks and ranges from 0-1, GNPSintScore which is the score for matching intensity of the peaks and ranges from 0-1, GQMatchingPeaks which is the number of matching peaks between GNPS and Query spectra, and other columns names are self-explanatory. This form of result follows for MassBank and HMDB as well.
 
+### 2. MAW-R Compound Databases Dereplication
 
+After the pre-processing steps from section 1, we can also do the compound database dereplication. This module is also divided into further independent functions. Here we use SIRIUS as a tool for insilico fragmentation spectral matching. SIRIUS requires an input in .ms format which consists of the following entries:
 
-
-7. The input files also contain the MS1 data and isotopic peaks and can be used for formula identification in SIRIUS. For this case, we use the library "CAMERA" which is loaded directly inside the function and once the function is done, it is unloaded from the R session, as both "Spectra" and "CAMERA" share an argument name "ppm" which can cause conflicts.
+![](https://drive.google.com/drive/folders/1edq7EkQybPqyhw81EIZN2-f44yyonS2V)
+1. First, the fragmentation 
+1. The input files also contain the MS1 data and isotopic peaks and can be used for formula identification in SIRIUS. For this case, we use the library "CAMERA" which is loaded directly inside the function and once the function is done, it is unloaded from the R session, as both "Spectra" and "CAMERA" share an argument name "ppm" which can cause conflicts.
       
 ```R
 # first section
