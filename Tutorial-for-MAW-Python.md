@@ -11,100 +11,40 @@ slist_sirius(input_dir = "/usr/MAW/Tutorial",
              substring = ["NA+", "Zn+"])
 ```
 The substring removes the ions listed above. This function removes any double-charged molecules or wild card SMILES because as of now SIRIUS cannot process such molecules.
+
 ### 2.  MAW-R Results Post-processing
 To start with MAW-Python, follow the jupyter notebook: MAW/Tutorial/Workflow_Python_Script.ipynb
 ```python
-# import the function file
+1. # import the function file
 from Workflow_Python_Functions import *
 ```
-Once R workflow has been run for each file and there are results generated, python is used to preprocess that data. Follow the jupyter notebook Workflow_Python_Script.ipynb.
-1. Import the python function file
+2. Define input directory.
 ```python
-from Workflow_Python_Functions import *
+input_dir = "/usr/MAW/Tutorial"
 ```
-2. Define input directory, keep all files in same directory and scripts so getwd works.
+#### 2.1  Spectra Results Post-processing
+1. First post-processing is performed on results from Spectral Databases. For GNPS, the Compound names and SMILES need to be curated, so MAW-python uses RDKit and PubChemPy to retrieve this information. First the function ```spec_postproc``` checks whether the compound name is correct and whether a SMILES is present, if not then it uses PubChemPy to check for the SMILES. For MassBank, the InChIKey need to be converted to SMILES, which is achieved by RDKit. For HMDB, the original results only have the ID, so a sdf file is downloaded from this [link](https://hmdb.ca/downloads) to extract further information. It also removes any low scoring candidates.
 ```python
-input_dir = os.getcwd()+'/'
-input_dir
+specdb_postprocessing = spec_postproc(input_dir = "/usr/MAW/Tutorial", 
+                                      Source = "all")
 ```
-3. Store the suspect list in a variable to be used in the functions later.
+2. Secondly, a function MCSS_for_SpecDB is defined which calculates the Maximum common Substructure from the SMILES present in all three database results. The purpose for this function is to provide a common structure present in all high scoring candidates, using RDKit.
 ```python
-slistcsv = input_dir + "SkeletonemaSuspectListV1.csv"
+mcss_specdb_res = MCSS_for_SpecDB(input_dir = "/usr/MAW/Tutorial", Source = "all")
 ```
-4. This function states SIRIUS Post processing part 2. Here additionally maximum common substructures (MCSS) from the top scoring candidates are calculated by RDKit.
+Source can be "gnps", "hmdb", "mbank" or "all". The resulting files are names with a proc.csv at the end. e.g: the post processed file for gnps_results_for_file_3M151R22ID1.csv would be gnps_results_for_file_3M151R22ID1proc.csv
+#### 2.2  SIRIUS Results Post-processing
+1. The first step in this case is also to post process results from SIRIUS. To do so, put a threshold of explained intensity which is recommended to be 0.9 (exp_int) and the CSI:FingerID score as a default of -150. Results from CANOPUS are also extracted with this function.
 ```python
-sirius_postProc2(input_dir,
-                 input_tablecsv = input_dir + "input_table.csv")
-```                 
-5. This function performs metfrag post processing; from selecting the best candidate from KEGG and PubChem results, and also calcultaing MCSS for each feature.
-```python
-metfrag_postproc(input_dir,
-                 input_tablecsv = input_dir + "input_table.csv")
+compdb_postprocessing = sirius_postproc(input_dir = "/usr/MAW/Tutorial", exp_int = 0.90, csi_score = -150)
 ```
-6. Combine results from different files. Note that source can be either all_insilico, SIRIUS, or MetFrag. The result will be combined from different files either with SIRIUS or MetFrag or both.
+The result here is a csv result file for each feature in the SIRIUS folder.<br>
+
+2. ```MCSS_for_SIRIUS``` function calculates the MCSS for the top candidates.
 ```python
-combine_insilico(input_dir,
-                 input_tablecsv = input_dir + "input_table.csv",
-                Source = "all_insilico")
+mcss_compdb_res = MCSS_for_SIRIUS(input_dir = "/usr/MAW/Tutorial")
 ```
-7. This function performs curation of results from SIRIUS. It checks if the candidate selected has a good score for explained intensity. It also checks if there was any similarity to a compound from the suspect list.
-```python
-sirius_curation(input_dir,
-                 siriuscsv = input_dir + "MetabolomicsResults/SIRIUS_combined.csv",
-                 sl = True)
-```
-8. Curation of results from MetFrag.
-```python
-metfrag_curation(input_dir,
-                 metfragcsv = input_dir + "MetabolomicsResults/MetFrag_combined.csv",
-                 sl = True)
-```
-9. Combine results from SIRIUS and MetFrag.
-```python
-combineSM(input_dir,
-          metfragcsv = input_dir + 'MetabolomicsResults/metfrag_curated.csv',
-          siriuscsv = input_dir + 'MetabolomicsResults/sirius_curated.csv')
-```
-10. Check each mzml file and each database csv result file; perform post processing
-```python
-spec_postproc(input_dir,
-             Source = "all")
-```
-11. combine all spectral databases for each mzml file
-```python
-combine_specdb(input_dir)
-```
-12. combine all spectral databases for all mzml file
-```python
-combine_allspec(input_dir)
-```
-13. only keep good scoring spectral database results
-```python
-scoring_spec(input_dir,
-             spec_file = input_dir + 'MetabolomicsResults/SD_post_processed_combined_results.csv')
-```
-14. This function performs suspect list screening against spectal databases. The inputs can be db(str): all, gnps, mbank, hmdb, gm(gnps, mbank), hg(hmdb and gnps), hm(hmdb and mbank). It runs tanoimoto similarity score to between compounds from the results from spectral DBs and suspect list.
-```python
-suspectListScreening(input_dir,
-                     slistcsv,
-                     SpectralDB_Results = input_dir + 'MetabolomicsResults/scoredSpecDB.csv',
-                     db = "all")
-```
-15. combine_CuratedR prioritizes in the following manner: sirius>metfrag(kegg)>gnps>mbank>metfrag(pubchem)>hmdb + Suspectlist
-```python
-specDB_Curation(input_dir,
-                combinedx = input_dir + 'MetabolomicsResults/SpecDBvsSL.csv',
-                sl = True,
-                db = "all")
-```
-16. Combine curated results from SIRIUS, MetFrag and Spectral Databases
-```python
-combine_CuratedR(input_dir,
-                 combinedSDBs = input_dir + 'MetabolomicsResults/curatedSDB.csv',
-                 combinedSMs = input_dir + 'MetabolomicsResults/combinedSM.csv',
-                 data_type = "standards")
-```
-17. This function is to check the vailidity of SMILES of the tentative candidate.
+17. This function is to check the validity of SMILES of the tentative candidate.
 ```python
 checkSMILES_validity(input_dir,
                      resultcsv = input_dir + 'MetabolomicsResults/final_curation_without_classes.csv')
