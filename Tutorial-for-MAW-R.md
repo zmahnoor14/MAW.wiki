@@ -100,7 +100,7 @@ Here, based on the score observation, GNPS >= 0.85, MassBank and HMDB >= 0.75 is
 
 Here the name of the file indicates the file id which is file_1, the precursor m/z which is M151 and the retention time R22, with the id ID1. The .csv file contains information on GNPSmax_similarity which is the matching spectra cosine similarity score, GNPSmzScore which is the score for matching m/z of the peaks and ranges from 0-1, GNPSintScore which is the score for matching intensity of the peaks and ranges from 0-1, GQMatchingPeaks which is the number of matching peaks between GNPS and Query spectra, and other columns names are self-explanatory. This form of result follows for MassBank and HMDB as well.
 
-### 2. MAW-R Compound Databases Dereplication
+### 3. MAW-R Compound Databases Dereplication
 
 After the pre-processing steps from section 1, we can also do the compound database dereplication. This module is also divided into further independent functions. Here we use SIRIUS as a tool for insilico fragmentation spectral matching. SIRIUS requires an input in .ms format which consists of the following entries:
 ```
