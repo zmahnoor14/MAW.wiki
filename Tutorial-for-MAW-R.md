@@ -12,17 +12,6 @@ Since the repository is cloned to local system (-see [How to install MAW on your
 Here, we present the detailed tutorial on using R part of the workflow which is further divided into two part.
 ### 1. MAW-R Input MS2 data pre-processing
 Follow the jupyter notebook: MAW/Tutorial/Workflow_R_Script.ipynb
-1. Load Dependencies:
-```R
-library(Spectra)
-library(MsBackendMgf)
-library(MsBackendHmdb)
-library(MsCoreUtils)
-library(MsBackendMsp)
-library(readr)
-library(dplyr)
-library(stringr)
-```
 
 2. Define the input directory. Make sure that you have input LCMS-2 spectra files in .mzML format in the input directory.
 ```R
